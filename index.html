@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CINEMATE – Indian Movie Explorer</title>
+<style>
+:root,[data-theme=dark]{--bg1:#05060a;--bg2:#0b1530;--card:rgba(255,255,255,.06);--text:#f4f1ea;--mut:#9aa4b8;--gold:#d4af37;--blue:#2e9bff;--bd:rgba(255,255,255,.13)}
+[data-theme=light]{--bg1:#faf7f0;--bg2:#e6ecfa;--card:rgba(255,255,255,.8);--text:#1a1d29;--mut:#5b6475;--gold:#a67c00;--blue:#1769d1;--bd:rgba(0,0,0,.14)}
+[data-theme=midnight]{--bg1:#020a1c;--bg2:#0a2b66;--card:rgba(120,170,255,.08);--text:#eaf1ff;--mut:#8fa6cc;--gold:#e3c15a;--blue:#4db3ff;--bd:rgba(140,190,255,.2)}
+[data-theme=purple]{--bg1:#12061f;--bg2:#3a1466;--card:rgba(200,160,255,.09);--text:#f6eeff;--mut:#b9a3d6;--gold:#e8c35a;--blue:#b388ff;--bd:rgba(200,160,255,.2)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text);background:linear-gradient(160deg,var(--bg1),var(--bg2)) fixed;min-height:100vh}
+h1,h2,h3,.logo{font-family:Georgia,"Times New Roman",serif}
+button,input,select{font:inherit;color:inherit}
+.glass{background:var(--card);border:1px solid var(--bd);border-radius:18px;backdrop-filter:blur(14px);padding:20px;margin:18px 0}
+.btn{background:linear-gradient(135deg,var(--gold),#f3d77a);color:#14100a;border:0;border-radius:12px;padding:12px 22px;font-weight:700;letter-spacing:.06em;cursor:pointer;box-shadow:0 0 18px rgba(212,175,55,.3);transition:.2s}
+.btn:hover{transform:translateY(-1px)}.btn:disabled{opacity:.5;cursor:wait}
+.ghost{background:transparent;border:1px solid var(--bd);border-radius:12px;padding:10px 16px;cursor:pointer;transition:.2s}
+.ghost:hover{border-color:var(--gold)}.ghost.on{border-color:var(--blue);color:var(--blue);box-shadow:0 0 14px color-mix(in srgb,var(--blue) 50%,transparent)}
+input,select{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--bd);background:rgba(127,127,127,.12)}
+select option{color:#111}input:focus,select:focus,button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.mut{color:var(--mut)}.err{color:#ff7b7b}.row{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+#login{min-height:100vh;display:grid;place-items:center;padding:20px;text-align:center}
+#login h1{font-size:clamp(2.6rem,10vw,5rem);letter-spacing:.2em;margin:0;background:linear-gradient(90deg,var(--gold),#fff3c4,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent;animation:f 1s}
+#login .glass{width:min(420px,100%);text-align:left;box-shadow:0 0 60px color-mix(in srgb,var(--blue) 25%,transparent)}
+nav{display:flex;justify-content:space-between;align-items:center;padding:12px 5vw;position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg1) 80%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--bd)}
+.logo{font-size:1.3rem;font-weight:700;letter-spacing:.14em;color:var(--gold)}nav .row{margin:0;align-items:center}
+.panel{position:absolute;right:5vw;top:62px;width:min(370px,92vw);max-height:80vh;overflow:auto;z-index:30;background:var(--bg1);margin:0}
+.panel h3{margin:16px 0 8px;color:var(--gold)}.panel details{margin:8px 0}.panel summary{cursor:pointer}
+.sw{width:44px;height:44px;border-radius:50%;border:2px solid var(--bd);cursor:pointer}.sw.on{border-color:var(--blue);box-shadow:0 0 12px var(--blue)}
+main{max-width:1100px;margin:auto;padding:26px 5vw 80px}
+main h1{font-size:clamp(1.8rem,5vw,2.8rem);margin:.2em 0}
+.search{display:grid;grid-template-columns:2fr 1fr auto;gap:12px;align-items:center}
+@media(max-width:700px){.search{grid-template-columns:1fr}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:16px}.grid.sm{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+.mc,.pc{background:var(--card);border:1px solid var(--bd);border-radius:14px;text-align:left;overflow:hidden;padding:0 0 10px;transition:.2s}
+.mc{cursor:pointer}.mc:hover{transform:translateY(-4px);border-color:var(--gold)}
+.mc img,.pc img,.np{width:100%;aspect-ratio:2/3;object-fit:cover;display:grid;place-items:center;background:rgba(127,127,127,.2);font-size:2rem}
+.mc b,.mc small,.pc b,.pc small{display:block;padding:8px 10px 0;font-size:.9rem}.pc small,.mc small{color:var(--mut);font-size:.8rem}
+.dh{display:grid;grid-template-columns:210px 1fr;gap:24px}.dh img{width:100%;border-radius:14px}
+@media(max-width:700px){.dh{grid-template-columns:1fr}.dh img{max-width:220px}}
+.fade{animation:f .35s}@keyframes f{from{opacity:0;transform:translateY(8px)}}
+.loader{display:flex;gap:12px;align-items:center;padding:16px;color:var(--mut)}.loader i{width:20px;height:20px;border:3px solid var(--bd);border-top-color:var(--gold);border-radius:50%;animation:s 1s linear infinite}@keyframes s{to{transform:rotate(360deg)}}
+#langbg{position:fixed;inset:0;z-index:-1;opacity:0;transition:opacity .8s;display:grid;place-items:center;font-size:26vw;font-weight:800;color:rgba(255,255,255,.05);overflow:hidden;pointer-events:none;font-family:Georgia,serif}
+#langbg.on{opacity:1}
+#langbg[data-l=te]{background:radial-gradient(circle at 20% 20%,#b4530999,transparent 60%),radial-gradient(circle at 80% 80%,#1e3a8a99,transparent 60%)}
+#langbg[data-l=ta]{background:radial-gradient(circle at 80% 20%,#b91c1c99,transparent 60%),radial-gradient(circle at 20% 80%,#a1620799,transparent 60%)}
+#langbg[data-l=hi]{background:radial-gradient(circle at 20% 80%,#ea580c99,transparent 60%),radial-gradient(circle at 80% 20%,#15803d88,transparent 60%)}
+#langbg[data-l=ml]{background:radial-gradient(circle at 50% 10%,#16a34a88,transparent 60%),radial-gradient(circle at 50% 100%,#ca8a0488,transparent 60%)}
+#langbg[data-l=kn]{background:radial-gradient(circle at 20% 20%,#facc1577,transparent 60%),radial-gradient(circle at 80% 80%,#b91c1c88,transparent 60%)}
+</style></head><body>
+<div id="langbg" aria-hidden="true"></div>
+
+<section id="login" hidden><div>
+ <h1>CINEMATE</h1><p class="mut" style="font-size:1.1rem;margin:.6em 0 1.6em">Discover the World of Indian Cinema</p>
+ <form class="glass" id="loginForm" novalidate>
+  <label for="name">Enter Your Name</label><input id="name" maxlength="30" autocomplete="given-name" style="margin:8px 0 12px">
+  <p class="err" id="loginErr" role="alert" style="margin:0 0 8px"></p>
+  <button class="btn" style="width:100%">GET STARTED</button>
+  <p class="mut" style="font-size:.8rem;margin:12px 0 0">Name-only sign-in for this version. It is not secure account authentication: no password, and your name is stored only in this browser.</p>
+ </form></div></section>
+
+<div id="app" hidden>
+ <nav><div class="logo">🎬 CINEMATE</div>
+  <div class="row"><button class="ghost" id="setBtn" aria-label="Settings">⚙</button><button class="ghost on" id="accBtn">● Signed In</button></div></nav>
+
+ <div class="glass panel" id="setPanel" hidden>
+  <h3 style="margin-top:0">Edit Profile</h3>
+  <input id="eName" maxlength="30" aria-label="Username" placeholder="Username"><input id="eBio" maxlength="80" aria-label="About you" placeholder="About you (e.g. favourite genre)" style="margin-top:8px">
+  <div class="row"><button class="btn" id="saveP">Save</button><button class="ghost" id="cancelP">Cancel</button></div>
+  <h3>Theme</h3><div class="row" id="themes">
+   <button class="sw" data-t="dark" title="Dark Cinematic" aria-label="Dark Cinematic" style="background:linear-gradient(135deg,#05060a,#d4af37)"></button>
+   <button class="sw" data-t="light" title="Light Premium" aria-label="Light Premium" style="background:linear-gradient(135deg,#faf7f0,#a67c00)"></button>
+   <button class="sw" data-t="midnight" title="Midnight Blue" aria-label="Midnight Blue" style="background:linear-gradient(135deg,#0a2b66,#4db3ff)"></button>
+   <button class="sw" data-t="purple" title="Royal Purple" aria-label="Royal Purple" style="background:linear-gradient(135deg,#3a1466,#b388ff)"></button></div>
+  <p class="mut" id="themeName" style="margin:0;font-size:.85rem"></p>
+  <h3>More</h3><button class="ghost" id="reset">Reset preferences</button>
+  <details><summary>About CINEMATE</summary><p class="mut">CINEMATE helps you explore Indian movies in Telugu, Tamil, Hindi, Malayalam and Kannada. Movie data comes from Wikidata and Wikipedia (free, open data). Some movies may have missing posters, cast or crew where those sites have no entry.</p></details>
+  <details><summary>Privacy information</summary><p class="mut">Your name, theme, favorites, watchlist and recent searches are saved only in this browser (local storage). Searches are sent directly from your browser to Wikidata and Wikipedia. No account or password is created.</p></details>
+ </div>
+
+ <div class="glass panel" id="accPanel" hidden>
+  <h3 style="margin-top:0" class="un"></h3><p>Account status: <b style="color:var(--blue)">Signed in</b> (local session)</p><p class="mut" id="accBio"></p>
+  <button class="btn" id="logout">LOGOUT</button></div>
+
+ <main>
+  <h1>Welcome, <span class="un"></span>!</h1><p class="mut">Your Gateway to Indian Cinema.</p>
+  <form class="glass search" id="sf" novalidate>
+   <input id="q" placeholder="🔍 Enter Indian Movie Name..." aria-label="Movie name">
+   <select id="lang" aria-label="Language"><option value="">Select language</option><option value="te">Telugu</option><option value="ta">Tamil</option><option value="hi">Hindi</option><option value="ml">Malayalam</option><option value="kn">Kannada</option></select>
+   <button class="btn" id="go">SEARCH MOVIE</button></form>
+  <div class="row"><button class="ghost" id="surprise">🎲 SURPRISE ME</button></div>
+  <div id="status" aria-live="polite"></div><div id="results"></div><div id="detail"></div>
+  <section><div class="row" style="justify-content:space-between;align-items:center"><h2>Recently Searched</h2><button class="ghost" id="clearR">Clear history</button></div><div id="recents"></div></section>
+  <section><h2>❤ Favorites</h2><div id="favs"></div></section>
+  <section><h2>🔖 Watchlist</h2><div id="watch"></div></section>
+ </main>
+</div>
+
+<script>
+const $=s=>document.querySelector(s),LN={te:'Telugu',ta:'Tamil',hi:'Hindi',ml:'Malayalam',kn:'Kannada'},SC={te:'తెలుగు',ta:'தமிழ்',hi:'हिन्दी',ml:'മലയാളം',kn:'ಕನ್ನಡ'},TN={dark:'Dark Cinematic',light:'Light Premium',midnight:'Midnight Blue',purple:'Royal Purple'};
+const WD={te:'Q8097',ta:'Q5885',hi:'Q1568',ml:'Q36236',kn:'Q33673'},WL=Object.fromEntries(Object.entries(WD).map(([k,v])=>[v,k]));
+const DEF={user:'',bio:'',theme:'dark',recents:[],favs:[],watch:[]};
+let S;try{S={...DEF,...JSON.parse(localStorage.getItem('cinemate')||'{}')}}catch{S={...DEF}}
+const save=()=>{try{localStorage.setItem('cinemate',JSON.stringify(S))}catch{}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const loader=t=>`<div class="loader" role="status"><i></i>${t}</div>`;
+const errBox=m=>`<div class="glass err">${esc(m)} <button class="ghost" id="retry">Retry</button></div>`;
+let busy=false,cur=null,tabNow='story',last=null,req=0;
+
+/* ---------- Data layer: Wikidata + Wikipedia (free, no API key, CORS-enabled) ---------- */
+async function jget(u){let r;try{r=await fetch(u)}catch{throw new Error('Unable to connect. Please try again.')}
+ if(!r.ok)throw new Error('Information is currently unavailable.');return r.json()}
+const sparql=async q=>(await jget('https://query.wikidata.org/sparql?format=json&query='+encodeURIComponent(q))).results.bindings;
+const wp=p=>jget('https://en.wikipedia.org/w/api.php?'+new URLSearchParams({format:'json',origin:'*',redirects:1,...p}));
+const v=(b,k)=>b[k]?.value,qid=u=>u.split('/').pop();
+const img=(u,w)=>u?u.replace('http://','https://')+'?width='+w:null;
+const earliest=rows=>rows.map(r=>v(r,'pub')).filter(Boolean).sort()[0]||'';
+const LABEL='SERVICE wikibase:label{bd:serviceParam wikibase:language "en".}';
+const ART=f=>`OPTIONAL{?art schema:about ${f};schema:isPartOf <https://en.wikipedia.org/>;schema:name ?name}`;
+async function thumbs(titles){if(!titles.length)return{};
+ try{const d=await wp({action:'query',prop:'pageimages',piprop:'thumbnail',pithumbsize:400,titles:titles.join('|')});
+  return Object.fromEntries(Object.values(d.query.pages||{}).filter(p=>p.thumbnail).map(p=>[p.title,p.thumbnail.source]))}catch{return{}}}
+const pick=m=>({id:m.id,title:m.title,year:m.year,language:m.language,poster:m.poster});
+
+async function searchMovies(q,l){
+ const langs=[...new Set(['en',l])];
+ const runs=await Promise.all(langs.map(g=>jget(`https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(q)}&language=${g}&uselang=${g}&type=item&limit=30&format=json&origin=*`)));
+ const ids=[...new Set(runs.flatMap(r=>(r.search||[]).map(x=>x.id)))];if(!ids.length)return[];
+ const rows=await sparql(`SELECT ?f ?fLabel ?pub ?poster ?img ?name WHERE{VALUES ?f{${ids.map(i=>'wd:'+i).join(' ')}} ?f wdt:P31/wdt:P279* wd:Q11424;wdt:P495 wd:Q668;wdt:P364 wd:${WD[l]}. OPTIONAL{?f wdt:P577 ?pub} OPTIONAL{?f wdt:P3383 ?poster} OPTIONAL{?f wdt:P18 ?img} ${ART('?f')} ${LABEL}}`);
+ const by={};rows.forEach(r=>(by[qid(v(r,'f'))]??=[]).push(r));
+ const cards=Object.entries(by).map(([id,rs])=>({id,title:v(rs[0],'fLabel'),year:earliest(rs).slice(0,4),language:l,name:v(rs[0],'name'),poster:img(v(rs.find(r=>r.poster)||{},'poster')||v(rs.find(r=>r.img)||{},'img'),400)}));
+ const need=cards.filter(c=>!c.poster&&c.name),t=await thumbs(need.map(c=>c.name));need.forEach(c=>c.poster=t[c.name]||null);
+ return cards.filter(c=>!/^Q\d+$/.test(c.title)).slice(0,12)}
+
+async function getMovie(id){
+ const rows=await sparql(`SELECT ?fLabel ?title ?pub ?rt ?poster ?img ?name ?l ?gLabel WHERE{BIND(wd:${id} AS ?f) ?f wdt:P31/wdt:P279* wd:Q11424;wdt:P495 wd:Q668;wdt:P364 ?l. FILTER(?l IN (${Object.values(WD).map(x=>'wd:'+x).join(',')})) OPTIONAL{?f wdt:P1476 ?title} OPTIONAL{?f wdt:P577 ?pub} OPTIONAL{?f p:P2047/psn:P2047/wikibase:quantityAmount ?rt} OPTIONAL{?f wdt:P3383 ?poster} OPTIONAL{?f wdt:P18 ?img} OPTIONAL{?f wdt:P136 ?g} ${ART('?f')} ${LABEL}}`);
+ if(!rows.length)throw new Error('This is not a supported Indian movie.');
+ const r0=rows[0],rt=rows.map(r=>+v(r,'rt')).filter(Boolean)[0],name=v(r0,'name'),rel=earliest(rows);
+ const m={id,title:v(r0,'fLabel'),original_title:v(r0,'title'),release_date:rel.slice(0,10),year:rel.slice(0,4),runtime:rt?Math.round(rt/60):0,language:WL[qid(v(r0,'l'))],name,
+  genres:[...new Set(rows.map(r=>v(r,'gLabel')).filter(g=>g&&!/^Q\d+$/.test(g)))],
+  poster:img(v(rows.find(r=>r.poster)||{},'poster')||v(rows.find(r=>r.img)||{},'img'),500)};
+ if(!m.poster&&name)m.poster=(await thumbs([name]))[name]||null;
+ m.story=null;
+ if(name){try{const d=await wp({action:'query',prop:'extracts',explaintext:1,exsectionformat:'wiki',titles:name});
+  const t=Object.values(d.query.pages)[0].extract||'',i=t.search(/\n==/),intro=(i<0?t:t.slice(0,i)).trim();
+  const pm=t.match(/\n==\s*(?:Plot|Synopsis|Plot summary|Premise|Storyline|Story)\s*==\s*\n([\s\S]*?)(?=\n==[^=]|$)/i);
+  m.story={intro,plot:pm?pm[1].replace(/^=+\s*(.*?)\s*=+$/gm,'$1').trim():''}}catch{}}
+ return m}
+
+async function getCredits(id){
+ const roles=['Director','Music Director','Cinematographer','Producer','Screenwriter','Editor'];
+ const [c,k]=await Promise.all([
+  sparql(`SELECT ?p ?pLabel ?img ?cLabel ?g WHERE{wd:${id} p:P161 ?s. ?s ps:P161 ?p. OPTIONAL{?s pq:P453 ?c} OPTIONAL{?p wdt:P18 ?img} OPTIONAL{?p wdt:P21 ?g} ${LABEL}} LIMIT 80`),
+  sparql(`SELECT ?role ?p ?pLabel ?img WHERE{VALUES(?pr ?role){(wdt:P57 "Director")(wdt:P86 "Music Director")(wdt:P344 "Cinematographer")(wdt:P162 "Producer")(wdt:P58 "Screenwriter")(wdt:P1040 "Editor")} wd:${id} ?pr ?p. OPTIONAL{?p wdt:P18 ?img} ${LABEL}}`)]);
+ const cm=new Map();c.forEach(r=>{const p=qid(v(r,'p')),n=v(r,'pLabel');if(/^Q\d+$/.test(n))return;
+  const e=cm.get(p)||{name:n,photo:img(v(r,'img'),220),chars:new Set(),tag:v(r,'g')?.endsWith('Q6581097')?'Actor':v(r,'g')?.endsWith('Q6581072')?'Actress':''};
+  const ch=v(r,'cLabel');if(ch&&!/^Q\d+$/.test(ch))e.chars.add(ch);cm.set(p,e)});
+ const cast=[...cm.values()].slice(0,24).map(e=>({name:e.name,photo:e.photo,role:[...e.chars].join(', ')||'Character not listed',tag:e.tag}));
+ const seen=new Set(),crew=k.map(r=>({name:v(r,'pLabel'),role:v(r,'role'),photo:img(v(r,'img'),220),key:v(r,'p')+v(r,'role')})).filter(p=>!/^Q\d+$/.test(p.name)&&!seen.has(p.key)&&seen.add(p.key))
+  .sort((a,b)=>roles.indexOf(a.role)-roles.indexOf(b.role)).slice(0,20);
+ return{cast,crew}}
+
+/* ---------- UI ---------- */
+const cardHTML=m=>`<button class="mc" data-id="${m.id}">${m.poster?`<img loading="lazy" src="${esc(m.poster)}" alt="">`:'<div class="np">🎞</div>'}<b>${esc(m.title)}</b><small>${esc(m.year||'—')} · ${LN[m.language]||''}</small></button>`;
+const person=p=>`<div class="pc">${p.photo?`<img loading="lazy" src="${esc(p.photo)}" alt="">`:`<div class="np">${esc(p.name[0])}</div>`}<b>${esc(p.name)}</b><small>${esc(p.role)}</small>${p.tag?`<small>${p.tag}</small>`:''}</div>`;
+function view(){document.documentElement.dataset.theme=S.theme;$('#login').hidden=!!S.user;$('#app').hidden=!S.user;
+ document.querySelectorAll('.un').forEach(e=>e.textContent=S.user);$('#accBio').textContent=S.bio||'No profile details added yet.';
+ document.querySelectorAll('.sw').forEach(b=>b.classList.toggle('on',b.dataset.t===S.theme));$('#themeName').textContent='Current: '+TN[S.theme];renderLists()}
+function renderLists(){const g=(a,t)=>a.length?`<div class="grid">${a.map(cardHTML).join('')}</div>`:`<p class="mut">${t}</p>`;
+ $('#recents').innerHTML=g(S.recents,'Your last five searched movies will appear here.');$('#favs').innerHTML=g(S.favs,'No favorites yet. Open a movie and tap the heart.');$('#watch').innerHTML=g(S.watch,'Your watchlist is empty.')}
+function setBg(l){const b=$('#langbg');b.dataset.l=l;b.textContent=SC[l];b.classList.add('on')}
+
+$('#loginForm').onsubmit=e=>{e.preventDefault();const n=$('#name').value.trim();if(!n){$('#loginErr').textContent='Please enter your name to continue.';return}
+ S.user=n.slice(0,30);save();$('#loginErr').textContent='';view()};
+function closePanels(){$('#setPanel').hidden=$('#accPanel').hidden=true}
+function toggle(id){const p=$(id),o=p.hidden;closePanels();p.hidden=!o;if(id==='#setPanel'&&o){$('#eName').value=S.user;$('#eBio').value=S.bio}}
+$('#setBtn').onclick=e=>{e.stopPropagation();toggle('#setPanel')};$('#accBtn').onclick=e=>{e.stopPropagation();toggle('#accPanel')};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closePanels()});
+$('#saveP').onclick=()=>{const n=$('#eName').value.trim();if(!n){$('#eName').focus();return}S.user=n.slice(0,30);S.bio=$('#eBio').value.trim();save();view();closePanels()};
+$('#cancelP').onclick=closePanels;
+$('#themes').addEventListener('mouseover',e=>{const t=e.target.dataset.t;if(t)document.documentElement.dataset.theme=t});
+$('#themes').addEventListener('mouseout',()=>document.documentElement.dataset.theme=S.theme);
+$('#themes').addEventListener('click',e=>{const t=e.target.dataset.t;if(t){S.theme=t;save();view()}});
+$('#reset').onclick=()=>{if(confirm('Reset theme, history, favorites and watchlist? Your name is kept.')){Object.assign(S,{theme:'dark',recents:[],favs:[],watch:[]});save();view()}};
+$('#logout').onclick=()=>{S.user='';save();closePanels();$('#detail').innerHTML=$('#results').innerHTML=$('#status').innerHTML='';$('#langbg').classList.remove('on');view()};
+$('#clearR').onclick=()=>{S.recents=[];save();renderLists()};
+
+async function doSearch(){const q=$('#q').value.trim(),l=$('#lang').value,st=$('#status');
+ if(!q||!l){st.innerHTML='<p class="err" role="alert">Please enter a movie name and select a language.</p>';return}
+ if(busy)return;busy=true;$('#go').disabled=true;setBg(l);$('#detail').innerHTML=$('#results').innerHTML='';st.innerHTML=loader('Exploring Indian Cinema...');
+ try{const r=await searchMovies(q,l);st.innerHTML='';
+  if(!r.length)st.innerHTML='<p class="err">No matching Indian movie found. Please check the movie name and language.</p>';
+  else if(r.length===1)openMovie(r[0].id);
+  else $('#results').innerHTML=`<h2>Select the correct movie</h2><div class="grid">${r.map(cardHTML).join('')}</div>`}
+ catch(e){st.innerHTML=errBox(e.message);last=doSearch}finally{busy=false;$('#go').disabled=false}}
+$('#sf').onsubmit=e=>{e.preventDefault();doSearch()};
+
+async function openMovie(id){const my=++req;$('#status').innerHTML='';$('#detail').innerHTML=loader('Preparing the Movie Story...');
+ try{const m=await getMovie(id);if(my!==req)return;cur=m;setBg(m.language);S.recents=[pick(m),...S.recents.filter(x=>x.id!==m.id)].slice(0,5);save();renderLists();renderDetail()}
+ catch(e){if(my===req){$('#detail').innerHTML=errBox(e.message);last=()=>openMovie(id)}}}
+function renderDetail(){const m=cur;$('#detail').innerHTML=`<div class="glass fade"><div class="dh">${m.poster?`<img src="${esc(m.poster)}" alt="Poster of ${esc(m.title)}">`:''}<div><h2 style="margin:0">${esc(m.title)}</h2>${m.original_title&&m.original_title!==m.title?`<p class="mut" style="margin:4px 0">Original title: ${esc(m.original_title)}</p>`:''}
+ <p class="mut">${[m.release_date,LN[m.language],m.runtime?m.runtime+' min':'',m.genres.join(', ')].filter(Boolean).map(esc).join(' · ')}</p>
+ <div class="row"><button class="ghost" id="fav"></button><button class="ghost" id="wl"></button></div>
+ <div class="row"><button class="ghost on" data-tab="story">STORY</button><button class="ghost" data-tab="cast">CAST</button></div></div></div></div><div class="glass" id="pane"></div>`;
+ actions();tab('story');$('#detail').scrollIntoView({behavior:'smooth'})}
+function actions(){if(!cur||!$('#fav'))return;const f=S.favs.some(x=>x.id===cur.id),w=S.watch.some(x=>x.id===cur.id);
+ $('#fav').textContent=f?'❤ Remove from Favorites':'🤍 Add to Favorites';$('#wl').textContent=w?'✔ Remove from Watchlist':'🔖 Add to Watchlist'}
+function flip(k){const i=S[k].findIndex(x=>x.id===cur.id);i<0?S[k].unshift(pick(cur)):S[k].splice(i,1);save();renderLists();actions()}
+const paras=t=>t.split(/\n+/).filter(Boolean).map(x=>`<p style="line-height:1.7">${esc(x)}</p>`).join('');
+async function tab(t){tabNow=t;document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));const p=$('#pane');p.className='glass fade';
+ if(t==='story'){const s=cur.story;
+  p.innerHTML=`<h3 style="margin-top:0">${esc(cur.title)} · Story</h3>`+(s&&s.intro?paras(s.intro)+(s.plot?`<button class="ghost" id="plotBtn">Read detailed storyline (contains spoilers)</button><div id="plot" hidden>${paras(s.plot)}</div>`:'<p class="mut" style="font-size:.85rem">Only a short synopsis is available for this movie.</p>')+'<p class="mut" style="font-size:.8rem">Source: Wikipedia (CC BY-SA).</p>':'<p class="mut">Information is currently unavailable.</p>');return}
+ const id=cur.id;if(!cur.credits){p.innerHTML=loader('Gathering the Cast...');
+  try{const c=await getCredits(id);if(!cur||cur.id!==id)return;cur.credits=c}catch(e){if(tabNow==='cast'){p.innerHTML=errBox(e.message);last=()=>tab('cast')}return}}
+ if(tabNow!=='cast'||cur.id!==id)return;const{crew,cast}=cur.credits;
+ p.className='glass fade';p.innerHTML=!crew.length&&!cast.length?'<p class="mut">Information is currently unavailable.</p>':`${crew.length?`<h3 style="margin-top:0">Director &amp; Crew</h3><div class="grid sm">${crew.map(person).join('')}</div>`:''}${cast.length?`<h3>Cast</h3><div class="grid sm">${cast.map(person).join('')}</div>`:''}<p class="mut" style="font-size:.8rem">Source: Wikidata (CC0). Missing entries are not yet recorded there.</p>`}
+
+document.addEventListener('click',e=>{const t=e.target;
+ if(!t.closest('.panel')&&!t.closest('nav'))closePanels();
+ const c=t.closest('.mc');if(c)return openMovie(c.dataset.id);
+ if(t.id==='plotBtn'){const d=$('#plot');d.hidden=!d.hidden;t.textContent=d.hidden?'Read detailed storyline (contains spoilers)':'Hide detailed storyline';return}
+ if(t.dataset.tab&&cur)return tab(t.dataset.tab);
+ if(t.id==='fav')return flip('favs');if(t.id==='wl')return flip('watch');
+ if(t.id==='retry'&&last)return last()});
+$('#surprise').onclick=async()=>{if(busy)return;busy=true;$('#surprise').disabled=true;$('#detail').innerHTML=$('#results').innerHTML='';$('#status').innerHTML=loader('Exploring Indian Cinema...');
+ const run=async()=>{try{const keys=Object.keys(WD),l=$('#lang').value||keys[Math.floor(Math.random()*keys.length)];setBg(l);
+  const r=await sparql(`SELECT ?f WHERE{?f wdt:P31 wd:Q11424;wdt:P495 wd:Q668;wdt:P364 wd:${WD[l]}. ?a schema:about ?f;schema:isPartOf <https://en.wikipedia.org/>} ORDER BY RAND() LIMIT 1`);
+  if(!r.length)throw new Error('Information is currently unavailable.');await openMovie(qid(v(r[0],'f')))}catch(e){$('#status').innerHTML=errBox(e.message);last=run}};
+ await run();busy=false;$('#surprise').disabled=false};
+view();
+</script></body></html>
